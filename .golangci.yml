@@ -50,6 +50,12 @@ linters:
       disabled-checks:
         - commentedOutCode
         - hugeParam
+    gosec:
+      config:
+        global:
+          # gosec's own #nosec bypasses nolintlint, so every suppression takes
+          # the reasoned nolint form.
+          nosec: true
     nolintlint:
       require-explanation: true
       require-specific: true

@@ -43,6 +43,12 @@ type InstantiatedIterator GenericSequence[int] // want `iterator-shaped type`
 
 type NestedIteratorArgument GenericSequence[Sequence] // want `iterator-shaped type` `iterator-shaped type`
 
+type Parenthesized (Sequence) // want `iterator-shaped type`
+
+type Pair[A, B any] struct{}
+
+type NestedIteratorArguments Pair[int, Sequence] // want `iterator-shaped type`
+
 type Source interface {
 	Values() Sequence // want `iterator-shaped type`
 }
@@ -66,6 +72,12 @@ func Yield(yield func(int) bool) { // want `iterator-shaped type`
 func GenericYield[Y YieldFunc[int]](yield Y) { // want `iterator-shaped type`
 	_ = yield
 }
+
+type Collection struct{}
+
+func (Collection) Values[T any](yield func(T) bool) {} // want `iterator-shaped type`
+
+func (Collection) Consume[S ~func(func(int) bool)](sequence S) {} // want `iterator-shaped type`
 
 type Predicate func(int) bool
 

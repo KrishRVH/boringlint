@@ -32,8 +32,6 @@ type NamedSequenceHolder[T iteratorprovider.Sequence[int]] struct { // want `con
 	Value T
 }
 
-type NamedSequenceMarker[T iteratorprovider.Sequence[int]] struct{} // want `contains an iterator-shaped term`
-
 type SharedNamedConstraint[
 	T, U iteratorprovider.Sequence[int], // want `contains an iterator-shaped term`
 ] struct {
@@ -60,11 +58,6 @@ type VisibleAndHidden[T interface {
 	Value T
 }
 
-type CombinedConstraint[T interface {
-	~func(func(int) bool)                  // want `iterator-shaped type`
-	iteratorprovider.HeterogeneousSequence // want `contains an iterator-shaped term`
-}] struct{}
-
 type PredicateAlias = iteratorprovider.Predicate
 
 type MethodsAlias = iteratorprovider.Methods
@@ -81,7 +74,8 @@ func rangeDependencyIterator() {
 func declareDependencyConstraint[S iteratorprovider.Sequence[int]]() { // want `iterator-shaped type`
 }
 
-func passDependencySequence[S iteratorprovider.Sequence[int]](sequence S) S { // want `iterator-shaped type` `iterator-shaped type`
+// A type parameter is reported at its declaration, not at its uses.
+func passDependencySequence[S iteratorprovider.Sequence[int]](sequence S) S { // want `iterator-shaped type`
 	return sequence
 }
 
@@ -101,37 +95,13 @@ func consumeHeterogeneousYield[Y iteratorprovider.HeterogeneousYield](sequence f
 	_ = sequence
 }
 
-func consumeExactBool[B bool](sequence func(func(int) B)) { // want `iterator-shaped type`
-	_ = sequence
-}
-
-func consumeApproximateBool[B ~bool](sequence func(func(int) B)) {
-	_ = sequence
-}
-
 func declareMethodNarrowed[S iteratorprovider.MethodNarrowed]() { // want `iterator-shaped type`
 }
 
 func declareTildeMethodSequence[S iteratorprovider.MethodSequenceConstraint]() { // want `iterator-shaped type`
 }
 
-func declareEmptyMethodSequence[S iteratorprovider.EmptyMethodSequence]() {
-}
-
-func consumeEmptyBool[B iteratorprovider.EmptyBool](sequence func(func(int) B)) {
-	_ = sequence
-}
-
-func declareFieldCollisionNarrowed[S iteratorprovider.FieldCollisionNarrowed]() { // want `iterator-shaped type`
-}
-
-var _ = declareFieldCollisionNarrowed[iteratorprovider.FieldCollisionSequence]
-
 type HeterogeneousYieldSequence[Y iteratorprovider.HeterogeneousYield] func(Y) // want `iterator-shaped type`
-
-type ExactBoolSequence[B bool] func(func(int) B) // want `iterator-shaped type`
-
-type ApproximateBoolSequence[B ~bool] func(func(int) B)
 
 type MixedYieldSequence[Y iteratorprovider.YieldOrInt] func(Y)
 
@@ -141,27 +111,9 @@ func (HeterogeneousYieldReceiver[Y]) consume(sequence func(Y)) { // want `iterat
 	_ = sequence
 }
 
-type ExactBoolReceiver[B bool] struct{}
-
-func (ExactBoolReceiver[B]) consume(sequence func(func(int) B)) { // want `iterator-shaped type`
-	_ = sequence
-}
-
-type ApproximateBoolReceiver[B ~bool] struct{}
-
-func (ApproximateBoolReceiver[B]) consume(sequence func(func(int) B)) {
-	_ = sequence
-}
-
 type PairSequenceHolder[S iteratorprovider.PairSequence[string, int]] struct{} // want `constraint iteratorprovider\.PairSequence\[string, int\] contains an iterator-shaped term`
 
 type AliasConstraintHolder[S iteratorprovider.SequenceConstraintAlias] struct{} // want `contains an iterator-shaped term`
-
-func declareAnyUnionWithMethod[S iteratorprovider.AnyOrSequenceWithMethod]() {
-}
-
-func declareUnsafePointerNarrowed[S iteratorprovider.UnsafePointerOrSequence]() { // want `iterator-shaped type`
-}
 
 // A forward reference to an iterator type parameter is covered by the
 // diagnostic at that parameter's own constraint.

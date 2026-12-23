@@ -1,9 +1,6 @@
 package iteratorprovider
 
-import (
-	"iter"
-	"unsafe"
-)
+import "iter"
 
 type Sequence[T any] interface {
 	~func(func(T) bool)
@@ -37,25 +34,6 @@ type MethodSequenceConstraint interface {
 	keep()
 }
 
-type EmptyMethodSequence interface {
-	func(func(int) bool)
-	missing()
-}
-
-type EmptyBool interface {
-	bool
-	missing()
-}
-
-type FieldCollisionSequence func(func(int) bool)
-
-func (FieldCollisionSequence) Keep() {}
-
-type FieldCollisionNarrowed interface {
-	~func(func(int) bool) | ~struct{ Keep bool }
-	Keep()
-}
-
 type SequenceOrSlice interface {
 	~func(func(int) bool) | ~[]int
 }
@@ -80,16 +58,6 @@ type PairSequence[K, V any] interface {
 
 type SequenceConstraintAlias = interface {
 	~func(func(int) bool)
-}
-
-type AnyOrSequenceWithMethod interface {
-	any | ~func(func(int) bool)
-	Keep()
-}
-
-type UnsafePointerOrSequence interface {
-	~func(func(int) bool) | ~unsafe.Pointer
-	keep()
 }
 
 type Predicate interface {

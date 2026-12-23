@@ -94,6 +94,13 @@ func rangeGenericFunction[S seqLike[int]](sequence S) { // want `iterator-shaped
 	}
 }
 
+func rangeAlias[S seqLike[int]](sequence S) { // want `iterator-shaped type`
+	type alias = S
+	for value := range alias(sequence) { // want `range over a function value`
+		_ = value
+	}
+}
+
 func rangeNamedUnion[S namedSeqLike](sequence S) { // want `iterator-shaped type`
 	for value := range sequence { // want `range over a function value`
 		_ = value

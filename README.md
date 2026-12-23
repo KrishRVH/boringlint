@@ -51,9 +51,8 @@ honors `//nolint:noiterator`; `boringlint` does not ship that adapter.
 ## Go version support
 
 Building, installing, or importing `boringlint` requires Go 1.27.0 or newer.
-Both analyzers run with the same Go 1.27 parser and type checker. Development
-and the release gate use Go 1.27.4; a separate compatibility check runs the
-suite with the minimum Go 1.27.0 toolchain.
+Development and the release gate use the latest stable Go release, and a
+separate compatibility check runs the suite on that minimum.
 
 Both command modes support projects declaring Go 1.23 through Go 1.27. Go 1.23
 is the source-project floor because it introduced
@@ -61,9 +60,9 @@ is the source-project floor because it introduced
 directive may be older than the toolchain used to build the analyzer.
 
 Analysis drivers consume
-[compiler export data](https://github.com/golang/tools/blob/v0.53.0/go/gcexportdata/gcexportdata.go)
+[compiler export data](https://pkg.go.dev/golang.org/x/tools/go/gcexportdata)
 and implement the
-[`go vet -vettool` protocol](https://github.com/golang/tools/blob/v0.53.0/go/analysis/unitchecker/unitchecker.go).
+[`go vet -vettool` protocol](https://pkg.go.dev/golang.org/x/tools/go/analysis/unitchecker).
 Use a binary built with a supported toolchain at least as new as the code it
 analyzes. New Go releases are supported only after both command modes pass the
 compatibility gate. Any increase to the build minimum must be explicit in
@@ -93,11 +92,10 @@ when its type set is nonempty and contains only iterator-shaped types. The check
 is structural, so a declaration taking a single predicate callback, such as
 `func SetFilter(keep func(Event) bool)`, is rejected too.
 
-In type declarations, a named constraint that hides an iterator-shaped term is
-reported at that term, and an iterator-shaped type parameter is reported at its
-constraint rather than at its uses. In function and method declarations, each
-use of an iterator-shaped type parameter in the signature is reported; a type
-parameter that the signature does not use is reported at its declaration.
+An iterator-shaped type parameter is reported where it is declared, not where it
+is used: at the iterator-shaped type its constraint spells out, or else at its
+name. In type declarations, a named constraint that contains an iterator-shaped
+term is reported where it is named.
 
 ```go
 import "iter" // rejected
@@ -123,11 +121,8 @@ materialized without naming the iterator type:
 values := slices.Collect(dependency.Values())
 ```
 
-The rule intentionally governs imports, range statements, and iterator-shaped
-types in project type, function, and method declarations. Iterator-shaped types
-in variable declarations and function-literal signatures remain allowed; the
-rule does not attempt an expression-level ban on every value whose type happens
-to be iterator-shaped.
+Iterator-shaped types in variable declarations and function-literal signatures
+remain allowed.
 
 #### Why
 
@@ -193,23 +188,21 @@ func main() {
 [mise](https://mise.jdx.dev/) is the developer interface:
 
 ```sh
-mise run tasks
+mise tasks
 mise run standards
 mise run standards:check
 ```
 
 The full gate checks formatting, module integrity, static analysis (including
 boringlint on its own source), vulnerabilities, secrets, race behavior, and
-command integration. Tests run on Go 1.27.0 and Go 1.27.4, with both command
-modes also analyzing projects that declare Go 1.23 through Go 1.27.
+command integration.
 
 ### Release
 
 Release only an exact commit that has passed both the local and remote gates:
 
-1. Review the pinned mise tools and CI mise runtime, and the Go and x/tools
-   versions this README cites. If a tool pin changes, run `mise run lock`;
-   never edit the lockfile by hand.
+1. Review the pinned mise tools and CI mise runtime. If a tool pin changes, run
+   `mise lock`; never edit the lockfile by hand.
 2. Run `mise run standards:check`, review the complete diff, and commit with a
    Conventional Commit.
 3. Confirm `git status --short` is empty, push the commit, and wait for CI to
@@ -219,8 +212,6 @@ Release only an exact commit that has passed both the local and remote gates:
    `git push origin vX.Y.Z`.
 5. Publish the GitHub Release from that tag, for example with
    `gh release create vX.Y.Z --verify-tag --generate-notes`.
-
-Do not publish the tag or release while its commit's CI run is still pending.
 
 ## License
 
